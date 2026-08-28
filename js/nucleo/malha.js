@@ -154,7 +154,9 @@
       var disponivel = pai ? pai.clientWidth - 16 /* padding do .painel__desenho */ : 320;
       if (disponivel <= 0) disponivel = 320;
 
-      var m = op.reguas ? { esq: 24, topo: 20, dir: 8, baixo: 8 } : { esq: 4, topo: 4, dir: 4, baixo: 4 };
+      // dir/baixo maiores que esq/topo de propósito: é para lá que os rótulos
+      // A′, B′ e as caixas de cota escapam quando a figura encosta na borda.
+      var m = op.reguas ? { esq: 24, topo: 20, dir: 16, baixo: 14 } : { esq: 6, topo: 6, dir: 6, baixo: 6 };
       var util = disponivel - m.esq - m.dir;
       var celula = Math.floor(util / op.colunas);
       celula = Math.min(Math.max(celula, op.celulaMin), op.celulaMax);
@@ -228,6 +230,15 @@
       });
     }
 
+    /** Puxa um rótulo para dentro do SVG. Sem isso, a letra de um vértice
+        encostado na borda é cortada pelo viewBox. */
+    malha.dentro = function (x, y, folgaX, folgaY) {
+      return {
+        x: Math.min(Math.max(x, folgaX || 8), malha.largura - (folgaX || 8)),
+        y: Math.min(Math.max(y, folgaY || 8), malha.altura - (folgaY || 8))
+      };
+    };
+
     /* --- Marcar um ponto com letra (A, B, C… / A', B', C') ---------------- */
     /* `lado` empurra a letra para fora da figura, para ela não cair em cima
        do traço. Passe o centro da figura para o cálculo automático. */
@@ -243,14 +254,15 @@
       // Halo branco por baixo da letra: quando a figura e o reflexo ficam
       // vizinhos, A e A′ quase se encostam. O contorno branco desenhado antes
       // do preenchimento mantém as duas legíveis sem precisar afastá-las.
-      camada.appendChild(svgUtil.texto(p.x + dx, p.y + dy, letra, {
+      var alvo = malha.dentro(p.x + dx, p.y + dy, 10, 12);
+      camada.appendChild(svgUtil.texto(alvo.x, alvo.y, letra, {
         'text-anchor': 'middle',
         'font-family': 'var(--f-num)',
         'font-size': 13,
         'font-weight': 700,
         fill: cor,
         stroke: 'var(--prancheta)',
-        'stroke-width': 3.5,
+        'stroke-width': 2.5,   // mais que isso e o halo come o traço da letra
         'stroke-linejoin': 'round',
         'paint-order': 'stroke fill',
         'aria-hidden': 'true'
@@ -261,6 +273,9 @@
     malha.cota = function (camada, xPixel, yPixel, texto) {
       var g = el('g');
       var largura = texto.length * 7 + 10;
+      // A caixa inteira precisa caber: metade da largura de folga de cada lado.
+      var alvo = malha.dentro(xPixel, yPixel, largura / 2 + 2, 11);
+      xPixel = alvo.x; yPixel = alvo.y;
       g.appendChild(el('rect', {
         x: xPixel - largura / 2, y: yPixel - 9, width: largura, height: 18,
         fill: 'var(--prancheta)', stroke: 'var(--grafite)', 'stroke-width': 1, rx: 1

@@ -97,33 +97,8 @@
     return limitarC(Math.round(meio / passo) * passo, pontos, tipo);
   }
 
-  /* ------------------------------------------------------------------------
-     Atalhos de DOM
-     ------------------------------------------------------------------------ */
-  function no(tag, classe, html) {
-    var d = document.createElement(tag);
-    if (classe) d.className = classe;
-    if (html !== undefined) d.innerHTML = html;
-    return d;
-  }
-
-  function botao(texto, classe, aoClicar) {
-    var b = no('button', 'botao' + (classe ? ' ' + classe : ''), texto);
-    b.type = 'button';
-    b.addEventListener('click', aoClicar);
-    return b;
-  }
-
-  function caixaDeOpcao(texto, marcado, aoMudar) {
-    var l = no('label', 'opcao');
-    var i = document.createElement('input');
-    i.type = 'checkbox';
-    i.checked = marcado;
-    i.addEventListener('change', function () { aoMudar(i.checked); });
-    l.appendChild(i);
-    l.appendChild(document.createTextNode(texto));
-    return l;
-  }
+  // Peças de interface compartilhadas (js/nucleo/ui.js).
+  var no = E.ui.no, botao = E.ui.botao, caixaDeOpcao = E.ui.caixaDeOpcao;
 
   /* ========================================================================
      MODO 1 — EXPLORAR

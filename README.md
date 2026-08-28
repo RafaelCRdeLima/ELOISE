@@ -14,8 +14,7 @@ Duplo clique em `index.html`. Só isso.
 
 | Bloco | Aba | Situação |
 |---|---|---|
-| Simetrias | Reflexão | pronta |
-| Simetrias | O que é simetria, Rotação, Translação, Composição, Tangram | etapa 3 |
+| Simetrias | O que é simetria, Reflexão, Rotação, Translação, Composição, Tangram | prontas |
 | Áreas | Unidades, Retângulo, Fórmulas, Figuras diferentes | etapa 4 |
 | Circunferência | π, Arcos, Área do círculo | etapa 5 |
 | Extras | Desafios, Glossário | etapa 6 |

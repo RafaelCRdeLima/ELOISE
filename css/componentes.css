@@ -169,3 +169,73 @@
   font: 400 14px/1 var(--f-num);
 }
 .placar b { font-weight: 600; font-size: 20px; display: block; margin-bottom: 4px; }
+
+/* --- Cartões de exemplo (aba "O que é simetria") -------------------------- */
+.exemplos {
+  display: grid;
+  gap: calc(var(--u) * 2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  margin-top: calc(var(--u) * 2);
+}
+.exemplo {
+  border: 1px solid var(--grafite);
+  background: var(--prancheta);
+  box-shadow: var(--sombra-solida);
+  display: flex;
+  flex-direction: column;
+}
+.exemplo__palco {
+  padding: var(--u);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 190px;
+}
+.exemplo__palco svg { display: block; max-width: 100%; height: auto; }
+.exemplo__pe { border-top: 1px solid var(--malha); padding: calc(var(--u) * 1.5); }
+.exemplo__pe h4 { margin: 0 0 4px; font-size: 15px; }
+.exemplo__pe p { margin: 0 0 var(--u); font-size: 13px; color: var(--grafite-2); }
+.exemplo__pe .botao { width: 100%; font-size: 14px; }
+
+/* Secção dentro de uma aba. */
+.secao { margin-top: calc(var(--u) * 5); }
+.secao > h3 { font-size: 19px; margin-bottom: var(--u); }
+.secao > p { max-width: 62ch; color: var(--grafite-2); }
+
+/* --- Fila de transformações (aba Composição) ------------------------------ */
+.fila { display: grid; gap: 6px; }
+.fila__vazia { margin: 0; font-size: 14px; color: var(--grafite-2); font-style: italic; }
+.fila__item {
+  display: flex; align-items: center; gap: 6px;
+  border: 1px solid var(--malha); background: var(--prancheta);
+  padding: 4px 6px; min-height: 48px;
+}
+.fila__item--voando { border-color: var(--mexer); box-shadow: 2px 2px 0 var(--mexer-luz); }
+.fila__pega {
+  cursor: grab; color: var(--mexer); font-size: 18px; line-height: 1;
+  padding: 0 2px; user-select: none;
+}
+.fila__ordem {
+  font: 700 12px/1 var(--f-num); background: var(--papel);
+  border: 1px solid var(--malha); border-radius: 50%;
+  width: 22px; height: 22px; display: grid; place-items: center; flex: none;
+}
+.fila__nome { flex: 1; font-size: 14px; }
+.fila__acoes { display: flex; gap: 2px; flex: none; }
+.fila__bt {
+  width: 34px; height: 40px; border: 1px solid var(--malha); background: var(--prancheta);
+  cursor: pointer; font-size: 14px; color: var(--grafite); border-radius: 2px;
+}
+.fila__bt:disabled { opacity: .35; cursor: default; }
+.fila__bt:hover:not(:disabled) { border-color: var(--grafite-2); background: var(--papel); }
+
+/* --- Painel de áreas do tangram ------------------------------------------ */
+.areas { display: grid; gap: 2px; font-size: 14px; }
+.areas__linha {
+  display: flex; justify-content: space-between; gap: var(--u);
+  padding: 5px 8px; background: var(--papel); border: 1px solid var(--malha-fina);
+}
+.areas__linha--soma {
+  background: var(--prancheta); border-color: var(--grafite);
+  font-weight: 600; margin-top: 4px;
+}

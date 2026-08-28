@@ -20,12 +20,12 @@
      As 15 abas, nos três blocos. `pronta: false` mostra a placa de obra.
      ------------------------------------------------------------------------ */
   var ABAS = [
-    { id: 'simetria',    titulo: 'O que é simetria',  bloco: 'Simetrias',     pronta: false, etapa: 3 },
+    { id: 'simetria',    titulo: 'O que é simetria',  bloco: 'Simetrias',     pronta: true },
     { id: 'reflexao',    titulo: 'Reflexão',          bloco: 'Simetrias',     pronta: true },
-    { id: 'rotacao',     titulo: 'Rotação',           bloco: 'Simetrias',     pronta: false, etapa: 3 },
-    { id: 'translacao',  titulo: 'Translação',        bloco: 'Simetrias',     pronta: false, etapa: 3 },
-    { id: 'composicao',  titulo: 'Composição',        bloco: 'Simetrias',     pronta: false, etapa: 3 },
-    { id: 'tangram',     titulo: 'Tangram',           bloco: 'Simetrias',     pronta: false, etapa: 3 },
+    { id: 'rotacao',     titulo: 'Rotação',           bloco: 'Simetrias',     pronta: true },
+    { id: 'translacao',  titulo: 'Translação',        bloco: 'Simetrias',     pronta: true },
+    { id: 'composicao',  titulo: 'Composição',        bloco: 'Simetrias',     pronta: true },
+    { id: 'tangram',     titulo: 'Tangram',           bloco: 'Simetrias',     pronta: true },
     { id: 'unidades',    titulo: 'Unidades de área',  bloco: 'Áreas',         pronta: false, etapa: 4 },
     { id: 'retangulo',   titulo: 'Retângulo e quadrado', bloco: 'Áreas',      pronta: false, etapa: 4 },
     { id: 'formulas',    titulo: 'Paralelogramo, triângulo e trapézio', bloco: 'Áreas', pronta: false, etapa: 4 },

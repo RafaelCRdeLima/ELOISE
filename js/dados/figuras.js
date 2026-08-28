@@ -88,5 +88,68 @@
     }
   ];
 
-  dados.figuras = { poligonos: poligonos, completar: completar };
+  /* ------------------------------------------------------------------------
+     Polígonos da aba de rotação.
+
+     Todos cabem num círculo de raio 5,5 em volta do centro da malha (6,6).
+     É essa a garantia de que a figura girada continua dentro do papel em
+     QUALQUER ângulo, com o centro no meio. Se você inventar uma figura nova,
+     confira essa distância — senão o giro joga a figura para fora da malha.
+     ------------------------------------------------------------------------ */
+  var rotacao = [
+    {
+      id: 'triangulo', nome: 'Triângulo', letras: ['A', 'B', 'C'],
+      pontos: [{ x: 4, y: 4 }, { x: 7, y: 4 }, { x: 7, y: 6 }]
+    },
+    {
+      id: 'ele', nome: 'Figura em L', letras: ['A', 'B', 'C', 'D', 'E', 'F'],
+      pontos: [{ x: 4, y: 4 }, { x: 7, y: 4 }, { x: 7, y: 5 },
+               { x: 5, y: 5 }, { x: 5, y: 7 }, { x: 4, y: 7 }]
+    },
+    {
+      id: 'pipa', nome: 'Pipa', letras: ['A', 'B', 'C', 'D'],
+      pontos: [{ x: 5, y: 3 }, { x: 8, y: 4 }, { x: 6, y: 6 }, { x: 4, y: 6 }]
+    }
+  ];
+
+  /* ------------------------------------------------------------------------
+     Figuras com SIMETRIA DE ROTAÇÃO.
+
+     `ordem` é quantas vezes a figura cai sobre si mesma numa volta completa.
+     O menor ângulo que a faz coincidir é 360° ÷ ordem — e é isso que o aluno
+     tem de descobrir. As figuras são desenhadas por código em
+     js/abas/rotacao.js, não são imagens.
+     ------------------------------------------------------------------------ */
+  var giros = [
+    { id: 'helice',     nome: 'Hélice de 3 pás',  desenho: 'pas',       lados: 3, ordem: 3 },
+    { id: 'flor',       nome: 'Flor de 8 pétalas', desenho: 'flor',     lados: 8, ordem: 8 },
+    { id: 'triskelion', nome: 'Triskelion',        desenho: 'triskelion', lados: 3, ordem: 3 },
+    { id: 'quadrado',   nome: 'Quadrado',          desenho: 'poligono', lados: 4, ordem: 4 },
+    { id: 'retangulo',  nome: 'Retângulo',         desenho: 'retangulo', lados: 4, ordem: 2 }
+  ];
+
+  /* ------------------------------------------------------------------------
+     Polígonos da aba de translação. Ficam no canto de cima e à esquerda para
+     sobrar malha em todas as direções: o vetor precisa de espaço para andar.
+     ------------------------------------------------------------------------ */
+  var translacao = [
+    {
+      id: 'triangulo', nome: 'Triângulo', letras: ['A', 'B', 'C'],
+      pontos: [{ x: 1, y: 4 }, { x: 2, y: 1 }, { x: 4, y: 3 }]
+    },
+    {
+      id: 'casa', nome: 'Casinha', letras: ['A', 'B', 'C', 'D', 'E'],
+      pontos: [{ x: 1, y: 4 }, { x: 1, y: 2 }, { x: 3, y: 1 }, { x: 4, y: 2 }, { x: 4, y: 4 }]
+    },
+    {
+      id: 'ele', nome: 'Figura em L', letras: ['A', 'B', 'C', 'D', 'E', 'F'],
+      pontos: [{ x: 1, y: 1 }, { x: 3, y: 1 }, { x: 3, y: 3 },
+               { x: 4, y: 3 }, { x: 4, y: 4 }, { x: 1, y: 4 }]
+    }
+  ];
+
+  dados.figuras = {
+    poligonos: poligonos, completar: completar,
+    rotacao: rotacao, giros: giros, translacao: translacao
+  };
 })();
