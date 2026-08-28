@@ -82,9 +82,14 @@
       nome: 'Ferramenta',
       dificuldade: 'Eixo diagonal — mais difícil',
       colunas: 12, linhas: 12,
-      eixo: { tipo: 'desce', c: 1 },
+      // Eixo na diagonal principal (y = x) e figura empurrada para a direita:
+      // com o eixo em c = 1, o reflexo caía com dois vértices em cima da
+      // régua da esquerda, e o aluno teria de clicar em cima dos números.
+      // Toda figura nova precisa passar no teste de folga: reflita os pontos
+      // e confira que sobra pelo menos 1 quadradinho até cada borda.
+      eixo: { tipo: 'desce', c: 0 },
       letras: ['A', 'B', 'C', 'D', 'E'],
-      pontos: [{ x: 4, y: 1 }, { x: 8, y: 1 }, { x: 8, y: 4 }, { x: 6, y: 3 }, { x: 5, y: 4 }]
+      pontos: [{ x: 5, y: 1 }, { x: 9, y: 1 }, { x: 9, y: 4 }, { x: 7, y: 3 }, { x: 6, y: 4 }]
     }
   ];
 
@@ -148,8 +153,46 @@
     }
   ];
 
+  /* ------------------------------------------------------------------------
+     CONFERÊNCIA AUTOMÁTICA DOS DESAFIOS
+
+     Existe porque um desafio já foi ao ar com o reflexo caindo em cima da
+     régua: o aluno teria de clicar por cima dos números para marcar o vértice.
+     Erro fácil de cometer e difícil de ver a olho, então a máquina confere.
+
+     Quem inventar uma figura nova e errar a conta vai ver o aviso no console
+     do navegador (F12 → Console). Não quebra nada: só avisa.
+     ------------------------------------------------------------------------ */
+  function conferirDesafios() {
+    if (!Eloise.geometria) return;
+    var G = Eloise.geometria;
+    completar.forEach(function (d) {
+      var img = G.refletirPontos(d.pontos, d.eixo);
+      var todos = d.pontos.concat(img);
+      var folga = Math.min(
+        Math.min.apply(null, todos.map(function (p) { return p.x; })),
+        Math.min.apply(null, todos.map(function (p) { return p.y; })),
+        d.colunas - Math.max.apply(null, todos.map(function (p) { return p.x; })),
+        d.linhas - Math.max.apply(null, todos.map(function (p) { return p.y; }))
+      );
+      if (folga < 1) {
+        console.warn('[Eloise] Desafio "' + d.id + '": a figura ou o reflexo fica a ' +
+          folga + ' quadradinho da borda. Afaste a figura ou aumente colunas/linhas ' +
+          'em js/dados/figuras.js — com folga 0 o aluno teria de clicar em cima da régua.');
+      }
+      // Os vértices do reflexo precisam cair em cantos da malha, senão não há
+      // como marcá-los: o cursor só para em ponto inteiro.
+      if (!img.every(function (p) { return Number.isInteger(p.x) && Number.isInteger(p.y); })) {
+        console.warn('[Eloise] Desafio "' + d.id + '": o reflexo cai fora dos cantos da malha. ' +
+          'Use c inteiro nos eixos diagonais e c inteiro ou meio nos eixos reto.');
+      }
+    });
+  }
+
   dados.figuras = {
     poligonos: poligonos, completar: completar,
     rotacao: rotacao, giros: giros, translacao: translacao
   };
+
+  conferirDesafios();
 })();
