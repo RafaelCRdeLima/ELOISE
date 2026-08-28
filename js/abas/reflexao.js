@@ -466,98 +466,130 @@
 
   /* ========================================================================
      MODO 2 — COMPLETE A FIGURA
+
+     O aluno recebe um polígono de um lado do eixo e precisa MARCAR OS
+     VÉRTICES do reflexo, um a um. Para cada um ele tem de contar a distância
+     até o eixo e cravar o ponto à mesma distância do outro lado — que é
+     exatamente o raciocínio que a reflexão exige.
+
+     A conferência tem duas partes, porque há dois jeitos de errar:
+       · POSIÇÃO — o conjunto de pontos marcados tem de ser igual ao conjunto
+         de pontos esperados;
+       · ORDEM — os mesmos pontos ligados fora de ordem fazem um contorno que
+         se cruza. Comparar a ÁREA com a da figura original pega esse caso
+         (reflexão é isometria: a área não muda).
      ======================================================================== */
   function modoCompletar(palco, estado) {
     var figura = dados.figuras.completar[estado.desafio];
-    var dadas = dados.celulasDoDesenho(figura.metade);
-    var esperadas = dadas.map(function (c) { return dados.refletirCelula(c, figura.eixo); });
-    var chaves = function (c) { return c.x + ',' + c.y; };
-    var mapaEsperadas = {};
-    esperadas.forEach(function (c, i) { mapaEsperadas[chaves(c)] = dadas[i]; });
+    var COLD = figura.colunas, LIND = figura.linhas;
+    var esperados = G.refletirPontos(figura.pontos, figura.eixo);
+    var areaCerta = G.areaPoligono(figura.pontos);
+    var total = esperados.length;
 
-    // Recupera o que o aluno já tinha pintado nesta figura.
-    var pintadas = {};
-    (E.armazenamento.ler('reflexao:completar:' + figura.id, []) || []).forEach(function (k) { pintadas[k] = true; });
-    var conferido = null;   // {faltando: [], sobrando: []}
-    var cursor = null;
+    function chave(p) { return p.x + ',' + p.y; }
+    function indiceEm(lista, p) {
+      for (var i = 0; i < lista.length; i++) if (chave(lista[i]) === chave(p)) return i;
+      return -1;
+    }
+
+    // Retoma o que o aluno já tinha marcado, descartando qualquer coisa
+    // estranha que possa ter sobrado no navegador.
+    var marcados = (E.armazenamento.ler('reflexao:desafio:' + figura.id, []) || [])
+      .filter(function (p) {
+        return p && Number.isInteger(p.x) && Number.isInteger(p.y) &&
+               p.x >= 0 && p.x <= COLD && p.y >= 0 && p.y <= LIND;
+      }).slice(0, total);
+    var conferido = null;
+    var apoio = false;
+
+    /* De que lado do eixo está a figura dada? O aluno trabalha do outro. */
+    var ladoDado = Math.sign(parametro(figura.pontos[0], figura.eixo.tipo) - figura.eixo.c);
+    function ehLadoLivre(p) {
+      return Math.sign(parametro(p, figura.eixo.tipo) - figura.eixo.c) === -ladoDado;
+    }
+
+    // Cursor do teclado começa no lado livre, o mais perto possível do centro.
+    var cursor = { x: Math.round(COLD / 2), y: Math.round(LIND / 2) };
+    (function () {
+      var melhor = null, dist = Infinity;
+      for (var y = 0; y <= LIND; y++) for (var x = 0; x <= COLD; x++) {
+        var p = { x: x, y: y };
+        if (!ehLadoLivre(p)) continue;
+        var d = Math.hypot(x - COLD / 2, y - LIND / 2);
+        if (d < dist) { dist = d; melhor = p; }
+      }
+      if (melhor) cursor = melhor;
+    })();
 
     var bancada = no('div', 'bancada');
     var esquerda = no('div');
     var painel = no('div', 'painel');
     var malha = E.malha.criar({
-      colunas: figura.colunas, linhas: figura.linhas,
-      rotulo: 'Malha para completar a figura simétrica. Metade do desenho já está pronta.'
+      colunas: COLD, linhas: LIND,
+      rotulo: 'Malha com metade da figura. Marque os vértices do reflexo.'
     });
     var fita = E.fita.criar();
     painel.appendChild(malha.no);
     painel.appendChild(fita.no);
     esquerda.appendChild(painel);
     esquerda.appendChild(E.legenda([
-      { cor: 'var(--partida)', fundo: 'var(--partida-luz)', texto: 'metade que já veio pronta' },
-      { cor: 'var(--imagem)', fundo: 'var(--imagem)', texto: 'quadradinhos que você pintou' },
-      { cor: 'var(--mexer)', fundo: 'var(--mexer-luz)', texto: 'eixo de simetria e cursor' }
+      { cor: 'var(--partida)', fundo: 'var(--partida-luz)', texto: 'figura que já veio pronta' },
+      { cor: 'var(--imagem)', fundo: 'var(--imagem)', texto: 'os pontos que você marcou' },
+      { cor: 'var(--mexer)', fundo: 'var(--mexer-luz)', texto: 'eixo de simetria e cursor' },
+      { cor: 'var(--grafite)', fundo: 'var(--prancheta)', texto: 'medidas' }
     ]));
     bancada.appendChild(esquerda);
 
+    /* --- Controles -------------------------------------------------------- */
     var controles = no('div', 'controles');
-    var grupo = no('div', 'grupo');
-    grupo.appendChild(no('p', 'rotulo', 'Quando terminar'));
-    grupo.appendChild(botao('Conferir', 'botao--principal', conferir));
-    grupo.appendChild(botao('Apagar tudo', '', function () {
-      pintadas = {}; conferido = null; salvar();
-      malha.redesenhar();
-      fita.dizer('Tudo apagado. A metade azul continua no lugar.');
+
+    var grupoDesafio = no('div', 'grupo');
+    grupoDesafio.appendChild(no('p', 'rotulo', 'Desafio'));
+    grupoDesafio.appendChild(no('p', '', '<strong>' + figura.nome + '</strong><br><small>' +
+      figura.dificuldade + ' · ' + total + ' vértices</small>'));
+    controles.appendChild(grupoDesafio);
+
+    var grupoAcoes = no('div', 'grupo');
+    grupoAcoes.appendChild(no('p', 'rotulo', 'Quando terminar'));
+    grupoAcoes.appendChild(botao('Conferir', 'botao--principal', conferir));
+    grupoAcoes.appendChild(botao('Apagar o último ponto', '', function () {
+      if (!marcados.length) return;
+      marcados.pop(); conferido = null; salvar(); malha.redesenhar();
+      fita.anunciar();
     }));
-    grupo.appendChild(botao('Trocar a figura', '', function () {
+    grupoAcoes.appendChild(botao('Apagar tudo', '', function () {
+      marcados = []; conferido = null; salvar(); malha.redesenhar();
+      fita.dizer('Tudo apagado. A figura azul continua no lugar.');
+    }));
+    grupoAcoes.appendChild(botao('Trocar o desafio', '', function () {
       estado.desafio = (estado.desafio + 1) % dados.figuras.completar.length;
       renderizar();
     }));
-    controles.appendChild(grupo);
+    controles.appendChild(grupoAcoes);
 
-    var ajuda = no('div', 'grupo');
-    ajuda.appendChild(no('p', 'rotulo', 'Como jogar'));
-    ajuda.appendChild(no('p', '', '<small>Clique (ou toque) num quadradinho do lado vazio para pintar. Clique de novo para apagar. ' +
-      'Com o teclado: Tab até a malha, setas para andar e barra de espaço para pintar.</small>'));
-    controles.appendChild(ajuda);
+    var grupoAjuda = no('div', 'grupo');
+    grupoAjuda.appendChild(no('p', 'rotulo', 'Se travar'));
+    grupoAjuda.appendChild(caixaDeOpcao('Medir cada vértice até o eixo', apoio, function (v) {
+      apoio = v; malha.redesenhar();
+    }));
+    grupoAjuda.appendChild(no('p', '', '<small>Clique num ponto da malha para marcar um vértice. ' +
+      'Clique de novo nele para apagar. Marque seguindo a volta da figura. ' +
+      'Com o teclado: Tab até a malha, setas para andar e barra de espaço para marcar.</small>'));
+    controles.appendChild(grupoAjuda);
 
     bancada.appendChild(controles);
     palco.appendChild(bancada);
 
-    /** O lado que o aluno precisa completar. */
-    function ehLadoLivre(c) {
-      return figura.eixo.tipo === 'vertical' ? c.x >= figura.eixo.c : c.y >= figura.eixo.c;
-    }
-
-    function primeiraCelulaLivre() {
-      for (var y = 0; y < figura.linhas; y++)
-        for (var x = 0; x < figura.colunas; x++)
-          if (ehLadoLivre({ x: x, y: y })) return { x: x, y: y };
-      return { x: 0, y: 0 };
-    }
-    cursor = primeiraCelulaLivre();
-
     function salvar() {
-      E.armazenamento.gravar('reflexao:completar:' + figura.id, Object.keys(pintadas));
+      E.armazenamento.gravar('reflexao:desafio:' + figura.id, marcados);
     }
 
-    function quadrado(camada, c, attrs) {
-      var p = malha.p({ x: c.x, y: c.y });
-      camada.appendChild(el('rect', Object.assign({
-        x: p.x, y: p.y, width: malha.celula, height: malha.celula
-      }, attrs)));
-    }
-
+    /* --- Desenho ---------------------------------------------------------- */
     malha.aoDesenhar(function () {
-      // Metade dada: azul com hachura.
-      dadas.forEach(function (c) {
-        quadrado(malha.camadas.figura, c, {
-          fill: malha.hachura('var(--partida)'),
-          stroke: 'var(--partida)', 'stroke-width': 1.5
-        });
-      });
+      var centroDado = G.centroide(figura.pontos);
 
       // Eixo de simetria.
-      var ext = G.extremosDoEixo(figura.eixo, figura.colunas, figura.linhas);
+      var ext = G.extremosDoEixo(figura.eixo, COLD, LIND);
       if (ext.length === 2) {
         var a = malha.p(ext[0]), b = malha.p(ext[1]);
         malha.camadas.construcao.appendChild(el('line', {
@@ -566,74 +598,111 @@
         }));
       }
 
-      // O que o aluno pintou.
-      Object.keys(pintadas).forEach(function (k) {
-        var partes = k.split(',');
-        quadrado(malha.camadas.imagem, { x: +partes[0], y: +partes[1] }, {
-          fill: 'var(--imagem)', 'fill-opacity': 0.85, stroke: 'var(--imagem)', 'stroke-width': 1.5
-        });
-      });
+      // Linhas de apoio: do vértice até o eixo, com a medida. Mostram ONDE
+      // contar, nunca onde marcar — a resposta continua sendo do aluno.
+      if (apoio) figura.pontos.forEach(function (p) { medirAteOEixo(p, false); });
 
-      // Devolutiva da conferência.
-      if (conferido) {
-        // Os que sobraram: todos marcados, porque o aluno precisa vê-los.
-        conferido.sobrando.forEach(function (k) {
-          var partes = k.split(','), c = { x: +partes[0], y: +partes[1] };
-          var p = malha.p(c), m = malha.celula, r = 5;
-          malha.camadas.cotas.appendChild(el('path', {
-            d: 'M' + (p.x + r) + ' ' + (p.y + r) + 'L' + (p.x + m - r) + ' ' + (p.y + m - r) +
-               'M' + (p.x + m - r) + ' ' + (p.y + r) + 'L' + (p.x + r) + ' ' + (p.y + m - r),
-            stroke: 'var(--grafite)', 'stroke-width': 2
-          }));
-        });
-        // Dos que faltam, marca UM só, junto com o par dele. Marcar todos
-        // seria entregar a resposta em vez de mostrar o caminho.
-        if (conferido.faltando.length) {
-          var alvo = conferido.faltando[0];
-          quadrado(malha.camadas.cotas, alvo, {
-            fill: 'none', stroke: 'var(--mexer)', 'stroke-width': 2.5, 'stroke-dasharray': '5 4'
-          });
-          var par = mapaEsperadas[chaves(alvo)];
-          quadrado(malha.camadas.cotas, par, {
-            fill: 'none', stroke: 'var(--mexer)', 'stroke-width': 2.5
-          });
-        }
+      // A figura dada: azul com hachura, como em toda a aba.
+      malha.camadas.figura.appendChild(el('polygon', {
+        points: malha.pontos(figura.pontos),
+        fill: malha.hachura('var(--partida)'),
+        stroke: 'var(--partida)', 'stroke-width': 2.5, 'stroke-linejoin': 'round'
+      }));
+      // (as letras da figura dada são desenhadas mais abaixo, depois da dica:
+      //  senão a caixa da cota tapa justamente a letra que a dica cita)
+
+      // O que o aluno marcou até agora.
+      var acertou = conferido && conferido.completo && conferido.ordemOk;
+      if (marcados.length >= 3) {
+        malha.camadas.imagem.appendChild(el('polygon', {
+          points: malha.pontos(marcados),
+          fill: 'var(--imagem)', 'fill-opacity': acertou ? 0.85 : 0.3,
+          stroke: 'var(--imagem)', 'stroke-width': 2.5, 'stroke-linejoin': 'round',
+          'stroke-dasharray': marcados.length === total ? 'none' : '6 4'
+        }));
+      } else if (marcados.length === 2) {
+        malha.camadas.imagem.appendChild(el('line', {
+          x1: malha.x(marcados[0].x), y1: malha.y(marcados[0].y),
+          x2: malha.x(marcados[1].x), y2: malha.y(marcados[1].y),
+          stroke: 'var(--imagem)', 'stroke-width': 2.5, 'stroke-dasharray': '6 4'
+        }));
       }
 
-      // Área clicável: um só ponto de foco no teclado, com cursor próprio.
-      // (60 quadradinhos focáveis fariam o Tab virar um pesadelo.)
-      var grupoArea = el('g', {
-        tabindex: 0, role: 'application',
-        'data-alca': 'area',
-        'aria-label': 'Área para completar. Use as setas para andar e a barra de espaço para pintar.',
+      marcados.forEach(function (p, i) {
+        var q = malha.p(p);
+        var errado = conferido && indiceEm(conferido.errados, p) >= 0;
+        malha.camadas.imagem.appendChild(el('circle', {
+          cx: q.x, cy: q.y, r: 6.5,
+          fill: 'var(--imagem)', stroke: 'var(--prancheta)', 'stroke-width': 2
+        }));
+        // Antes de conferir, o ponto mostra a ordem em que foi marcado.
+        // Depois de conferir, o que está certo ganha a letra do seu par —
+        // e o que está errado não ganha rótulo nenhum: o × já diz tudo, e o
+        // número por baixo dele só virava borrão.
+        var rotuloPonto = String(i + 1);
+        if (conferido && !errado) {
+          var j = indiceEm(esperados, p);
+          if (j >= 0) rotuloPonto = figura.letras[j] + '′';
+        }
+        if (!errado) malha.camadas.cotas.appendChild(sv.texto(q.x + 13, q.y + 5, rotuloPonto, {
+          'text-anchor': 'middle', 'font-family': 'var(--f-num)', 'font-size': 12,
+          'font-weight': 700, fill: 'var(--imagem-txt)',
+          stroke: 'var(--prancheta)', 'stroke-width': 3.5, 'paint-order': 'stroke fill',
+          'aria-hidden': 'true'
+        }));
+        if (errado) {
+          var r = 7;
+          malha.camadas.cotas.appendChild(el('path', {
+            d: 'M' + (q.x - r) + ' ' + (q.y - r) + 'L' + (q.x + r) + ' ' + (q.y + r) +
+               'M' + (q.x + r) + ' ' + (q.y - r) + 'L' + (q.x - r) + ' ' + (q.y + r),
+            stroke: 'var(--grafite)', 'stroke-width': 2.5
+          }));
+        }
+      });
+
+      // Dica: circula UM vértice dado e mede a distância dele até o eixo.
+      // Mostrar o ponto que falta seria entregar a resposta.
+      if (conferido && conferido.dica !== null && conferido.dica !== undefined) {
+        medirAteOEixo(figura.pontos[conferido.dica], true);
+      }
+
+      // Letras da figura dada, por último, para ficarem por cima de tudo.
+      figura.pontos.forEach(function (p, i) {
+        malha.marcarPonto(malha.camadas.cotas, p, figura.letras[i], 'var(--partida-txt)', centroDado);
+      });
+
+      // Área de trabalho: um único ponto de foco, com cursor próprio.
+      var area = el('g', {
+        tabindex: 0, role: 'application', 'data-alca': 'area',
+        'aria-label': 'Malha do desafio. Use as setas para andar e a barra de espaço para marcar um vértice.',
         style: 'touch-action:none;cursor:crosshair'
       });
       var canto = malha.p({ x: 0, y: 0 });
-      grupoArea.appendChild(el('rect', {
-        x: canto.x, y: canto.y,
-        width: malha.celula * figura.colunas, height: malha.celula * figura.linhas,
+      area.appendChild(el('rect', {
+        x: canto.x - malha.celula / 2, y: canto.y - malha.celula / 2,
+        width: malha.celula * (COLD + 1), height: malha.celula * (LIND + 1),
         fill: 'transparent'
       }));
-      malha.camadas.alcas.appendChild(grupoArea);
+      malha.camadas.alcas.appendChild(area);
 
-      grupoArea.addEventListener('pointerdown', function (evento) {
+      area.addEventListener('pointerdown', function (evento) {
         evento.preventDefault();
         var u = malha.doEvento(evento);
-        var c = { x: Math.floor(u.x), y: Math.floor(u.y) };
-        if (c.x < 0 || c.y < 0 || c.x >= figura.colunas || c.y >= figura.linhas) return;
-        cursor = c;
-        alternar(c);
+        var p = malha.limitar(malha.encaixar(u));
+        p = { x: Math.round(p.x), y: Math.round(p.y) };
+        cursor = p;
+        alternar(p);
       });
-      grupoArea.addEventListener('keydown', function (evento) {
+      area.addEventListener('keydown', function (evento) {
         var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[evento.key];
         if (d) {
           evento.preventDefault();
           var novo = { x: cursor.x + d[0], y: cursor.y + d[1] };
-          if (novo.x < 0 || novo.y < 0 || novo.x >= figura.colunas || novo.y >= figura.linhas) return;
+          if (novo.x < 0 || novo.y < 0 || novo.x > COLD || novo.y > LIND) return;
           cursor = novo;
-          malha.redesenhar();   // o foco volta sozinho para [data-alca="area"]
-          fita.anunciar('Cursor na coluna ' + cursor.x + ', linha ' + cursor.y +
-            (ehLadoLivre(cursor) ? (pintadas[chaves(cursor)] ? ', pintado.' : ', vazio.') : ', lado que já veio pronto.'));
+          malha.redesenhar();
+          fita.anunciar('Cursor no ponto ' + cursor.x + ', ' + cursor.y +
+            (indiceEm(marcados, cursor) >= 0 ? ', já marcado.' : '.'));
           return;
         }
         if (evento.key === ' ' || evento.key === 'Enter') {
@@ -642,22 +711,52 @@
         }
       });
 
-      // Cursor do teclado.
-      quadrado(malha.camadas.alcas, cursor, {
-        fill: 'none', stroke: 'var(--mexer)', 'stroke-width': 2,
-        'stroke-dasharray': ehLadoLivre(cursor) ? 'none' : '3 3', 'pointer-events': 'none'
-      });
+      // Cursor: uma mira, não um quadrado — aqui se marca PONTO, não célula.
+      var c = malha.p(cursor);
+      malha.camadas.alcas.appendChild(el('path', {
+        d: 'M' + (c.x - 11) + ' ' + c.y + 'h7M' + (c.x + 4) + ' ' + c.y + 'h7' +
+           'M' + c.x + ' ' + (c.y - 11) + 'v7M' + c.x + ' ' + (c.y + 4) + 'v7',
+        stroke: 'var(--mexer)', 'stroke-width': 2, 'pointer-events': 'none'
+      }));
 
       escreverFita();
     });
 
-    function alternar(c) {
-      if (!ehLadoLivre(c)) {
-        fita.dizer('Esse lado já veio pronto. Pinte do outro lado do eixo.');
-        return;
+    /* Mede um vértice dado até o eixo: linha perpendicular + cota. */
+    function medirAteOEixo(p, destacar) {
+      var pe = G.peDaPerpendicular(p, figura.eixo);
+      var d = G.distanciaAoEixo(p, figura.eixo);
+      var pa = malha.p(p), fa = malha.p(pe);
+      var camada = destacar ? malha.camadas.cotas : malha.camadas.construcao;
+      camada.appendChild(el('line', {
+        x1: pa.x, y1: pa.y, x2: fa.x, y2: fa.y,
+        stroke: destacar ? 'var(--grafite)' : 'var(--grafite-2)',
+        'stroke-width': destacar ? 1.5 : 1,
+        'stroke-dasharray': destacar ? 'none' : '3 3'
+      }));
+      if (destacar) {
+        camada.appendChild(el('circle', {
+          cx: pa.x, cy: pa.y, r: 11, fill: 'none',
+          stroke: 'var(--mexer)', 'stroke-width': 2.5
+        }));
       }
-      var k = chaves(c);
-      if (pintadas[k]) delete pintadas[k]; else pintadas[k] = true;
+      // A caixa da cota vai para o lado de fora da figura: numa distância de
+      // 1 unidade ela é mais larga que o próprio segmento e tapava a letra.
+      malha.cotaAoLado(camada, pa, fa, F.aprox(d) + ' un', malha.p(G.centroide(figura.pontos)));
+    }
+
+    /* --- Interação -------------------------------------------------------- */
+    function alternar(p) {
+      var i = indiceEm(marcados, p);
+      if (i >= 0) {
+        marcados.splice(i, 1);
+      } else if (marcados.length >= total) {
+        fita.dizer('A figura tem só <b>' + total + '</b> vértices e você já marcou ' + total +
+          '. Apague um ponto antes de marcar outro.');
+        return;
+      } else {
+        marcados.push(p);
+      }
       conferido = null;
       salvar();
       malha.redesenhar();
@@ -665,50 +764,80 @@
     }
 
     function conferir() {
-      var faltando = esperadas.filter(function (c) { return !pintadas[chaves(c)]; });
-      var sobrando = Object.keys(pintadas).filter(function (k) {
-        return !esperadas.some(function (c) { return chaves(c) === k; });
+      var certos = [], errados = [], faltando = [];
+      marcados.forEach(function (p) {
+        (indiceEm(esperados, p) >= 0 ? certos : errados).push(p);
       });
-      conferido = { faltando: faltando, sobrando: sobrando };
+      esperados.forEach(function (p) {
+        if (indiceEm(marcados, p) < 0) faltando.push(p);
+      });
+
+      var completo = marcados.length === total && !errados.length && !faltando.length;
+      // Mesmos pontos, ordem errada: o contorno se cruza e a área muda.
+      var ordemOk = completo && Math.abs(G.areaPoligono(marcados) - areaCerta) < 1e-6;
+
+      // Qual vértice DADO vale a pena medir como dica: o par do primeiro que
+      // ainda falta. Mede-se o lado que o aluno já tem, nunca o que falta.
+      var dica = null;
+      if (faltando.length) dica = indiceEm(esperados, faltando[0]);
+
+      conferido = { certos: certos, errados: errados, faltando: faltando,
+                    completo: completo, ordemOk: ordemOk, dica: dica };
       malha.redesenhar();
 
-      if (!faltando.length && !sobrando.length) {
+      if (completo && ordemOk) {
         E.armazenamento.gravar('reflexao:resolvido:' + figura.id, true);
-        fita.dizer('Certo. Os <b>' + esperadas.length + '</b> quadradinhos estão no lugar: ' +
-          'cada um ficou à mesma distância do eixo que o seu par.');
+        fita.dizer('Certo. Os <b>' + total + '</b> vértices estão no lugar. ' +
+          'A figura virou de lado mas continua com a mesma área, ' +
+          F.num(areaCerta) + ' ' + F.plural(areaCerta, 'quadradinho', 'quadradinhos') +
+          ': reflexão não estica nem encolhe nada.');
+        return;
+      }
+      if (completo && !ordemOk) {
+        fita.dizer('Os <b>' + total + '</b> pontos estão nos lugares certos, mas o contorno se cruza: ' +
+          'eles foram ligados fora de ordem. Apague e marque seguindo a volta da figura, ' +
+          'de ' + figura.letras[0] + '′ até ' + figura.letras[total - 1] + '′.');
         return;
       }
 
       var partes = [];
-      if (faltando.length) partes.push('<b>' + faltando.length + '</b> ' + F.plural(faltando.length, 'quadradinho falta', 'quadradinhos faltam'));
-      if (sobrando.length) partes.push('<b>' + sobrando.length + '</b> ' + F.plural(sobrando.length, 'está sobrando', 'estão sobrando'));
+      if (errados.length) partes.push('<b>' + errados.length + '</b> ' +
+        F.plural(errados.length, 'ponto está fora do lugar', 'pontos estão fora do lugar'));
+      if (faltando.length) partes.push('<b>' + faltando.length + '</b> ' +
+        F.plural(faltando.length, 'vértice ainda falta', 'vértices ainda faltam'));
 
-      var dica = '';
-      if (faltando.length) {
-        var alvo = faltando[0], par = mapaEsperadas[chaves(alvo)];
-        // Conta em QUADRADINHOS a partir do eixo: o colado no eixo é o 1º.
-        // Contar "casas de distância" seria ambíguo (0 ou 1 para o primeiro?);
-        // contar posições é como a criança conta no papel.
-        var meio = figura.eixo.tipo === 'vertical' ? par.x + 0.5 : par.y + 0.5;
-        var posicao = Math.round(Math.abs(figura.eixo.c - meio) + 0.5);
-        dica = ' Olhe o quadradinho azul circulado: ele é o ' + posicao + 'º a partir do eixo. ' +
-               'O par dele (contorno tracejado) é o ' + posicao + 'º do outro lado.';
-      } else {
-        dica = ' Os quadradinhos com × não têm par do outro lado do eixo.';
+      var texto = partes.join(' e ') + '.';
+      if (dica !== null) {
+        var letra = figura.letras[dica];
+        var d = G.distanciaAoEixo(figura.pontos[dica], figura.eixo);
+        texto += ' Olhe o vértice <b>' + letra + '</b>, circulado: ele está a ' +
+          F.aprox(d) + ' ' + F.plural(d, 'unidade', 'unidades') + ' do eixo. ' +
+          'O par dele fica à mesma distância do outro lado, ' + comoAndar() + '.';
       }
-      fita.dizer(partes.join(' e ') + '.' + dica);
+      fita.dizer(texto);
+    }
+
+    /* Em que direção contar, na linguagem que o aluno usa na malha. */
+    function comoAndar() {
+      if (figura.eixo.tipo === 'vertical') return 'na mesma linha';
+      if (figura.eixo.tipo === 'horizontal') return 'na mesma coluna';
+      return 'andando na perpendicular ao eixo';
     }
 
     function escreverFita() {
       if (conferido) return;   // a devolutiva da conferência tem prioridade
-      var faltam = esperadas.length - Object.keys(pintadas).filter(function (k) {
-        return esperadas.some(function (c) { return chaves(c) === k; });
-      }).length;
-      fita.escrever('Figura: ' + figura.nome + '. Eixo ' +
-        (figura.eixo.tipo === 'vertical' ? 'vertical' : 'horizontal') +
-        '. Você pintou <b>' + Object.keys(pintadas).length + '</b> ' +
-        F.plural(Object.keys(pintadas).length, 'quadradinho', 'quadradinhos') + '. ' +
-        (faltam > 0 ? 'O desenho completo tem ' + esperadas.length + ' de cada lado.' : 'Pode conferir.'));
+      if (!marcados.length) {
+        fita.escrever('Marque os <b>' + total + '</b> vértices do reflexo de ' +
+          figura.letras[0] + figura.letras[1] + figura.letras[2] + '… ' +
+          'Comece contando quantas unidades ' + figura.letras[0] + ' está do eixo.');
+        return;
+      }
+      var faltam = total - marcados.length;
+      fita.escrever('Você marcou <b>' + marcados.length + '</b> de ' + total + ' ' +
+        F.plural(total, 'vértice', 'vértices') + '. ' +
+        (faltam > 0
+          ? F.plural(faltam, 'Falta 1.', 'Faltam ' + faltam + '.')
+          : 'Pode conferir — ou apagar e refazer, se o contorno ficou estranho.'));
     }
 
     malha.observar();

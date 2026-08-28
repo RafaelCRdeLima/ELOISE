@@ -273,6 +273,25 @@
       return g;
     };
 
+    /* Cota de um segmento a→b, com a caixa deslocada para o LADO do segmento.
+       Existe porque a caixa costuma ser mais larga que o segmento que ela mede:
+       numa distância de 1 unidade a caixa cobria a letra do próprio vértice.
+       `afastarDe` é um ponto (em pixels) do qual a caixa deve fugir — em geral
+       o centro da figura, para a cota cair do lado de fora. */
+    malha.cotaAoLado = function (camada, a, b, texto, afastarDe) {
+      var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      var vx = b.x - a.x, vy = b.y - a.y;
+      var n = Math.hypot(vx, vy) || 1;
+      var px = -vy / n, py = vx / n;          // perpendicular ao segmento
+      var d = 15;
+      if (afastarDe) {
+        var d1 = Math.hypot(mx + px * d - afastarDe.x, my + py * d - afastarDe.y);
+        var d2 = Math.hypot(mx - px * d - afastarDe.x, my - py * d - afastarDe.y);
+        if (d1 < d2) { px = -px; py = -py; }
+      }
+      return malha.cota(camada, mx + px * d, my + py * d, texto);
+    };
+
     /* --- Ciclo de redesenho ----------------------------------------------- */
     var aoDesenhar = null;
 

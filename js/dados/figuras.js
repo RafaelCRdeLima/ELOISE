@@ -44,86 +44,49 @@
 
   /* ------------------------------------------------------------------------
      Desafio "complete a figura".
-     Só a METADE DADA é escrita aqui; a metade que o aluno precisa acertar é
-     calculada por reflexão. Assim é impossível o gabarito estar errado.
 
-     eixo vertical  c = 6  →  a metade dada tem 6 colunas (0 a 5)
-     eixo horizontal c = 5 →  a metade dada tem 5 linhas  (0 a 4)
+     O aluno recebe um polígono de um lado do eixo e precisa MARCAR OS
+     VÉRTICES do reflexo, um por um — não pintar quadradinhos. Para cada
+     vértice ele tem de contar a distância até o eixo e cravar o ponto à mesma
+     distância do outro lado, que é o raciocínio que a atividade quer treinar.
+
+     O gabarito nunca é escrito aqui: é calculado refletindo `pontos`. Assim é
+     impossível o gabarito estar errado.
+
+     Regras para inventar um desafio novo:
+       · o polígono inteiro tem de ficar de UM lado do eixo;
+       · o reflexo tem de caber na malha (confira os extremos);
+       · evite figuras simétricas — o reflexo fica igual e não ensina nada.
      ------------------------------------------------------------------------ */
   var completar = [
     {
-      id: 'arvore',
-      nome: 'Pinheiro',
-      colunas: 12, linhas: 10,
+      id: 'bandeira',
+      nome: 'Bandeirinha',
+      dificuldade: 'Eixo vertical',
+      colunas: 12, linhas: 12,
       eixo: { tipo: 'vertical', c: 6 },
-      metade: [
-        '.....#',
-        '....##',
-        '...###',
-        '....##',
-        '...###',
-        '..####',
-        '.#####',
-        '.....#',
-        '.....#',
-        '....##'
-      ]
+      letras: ['A', 'B', 'C', 'D', 'E'],
+      pontos: [{ x: 1, y: 7 }, { x: 1, y: 3 }, { x: 3, y: 1 }, { x: 5, y: 4 }, { x: 4, y: 7 }]
     },
     {
-      id: 'casa',
-      nome: 'Casa com janela',
-      colunas: 12, linhas: 10,
-      eixo: { tipo: 'vertical', c: 6 },
-      metade: [
-        '.....#',
-        '....##',
-        '...###',
-        '..####',
-        '.#####',
-        '.#....',
-        '.#..##',
-        '.#..#.',
-        '.#..#.',
-        '.#####'
-      ]
+      id: 'montanha',
+      nome: 'Montanha',
+      dificuldade: 'Eixo horizontal',
+      colunas: 12, linhas: 12,
+      eixo: { tipo: 'horizontal', c: 6 },
+      letras: ['A', 'B', 'C', 'D', 'E'],
+      pontos: [{ x: 1, y: 5 }, { x: 2, y: 1 }, { x: 4, y: 3 }, { x: 8, y: 1 }, { x: 9, y: 5 }]
     },
     {
-      id: 'losango',
-      nome: 'Losango',
-      colunas: 12, linhas: 10,
-      eixo: { tipo: 'horizontal', c: 5 },
-      metade: [
-        '....####....',
-        '...######...',
-        '..###..###..',
-        '.###....###.',
-        '############'
-      ]
+      id: 'diagonal',
+      nome: 'Ferramenta',
+      dificuldade: 'Eixo diagonal — mais difícil',
+      colunas: 12, linhas: 12,
+      eixo: { tipo: 'desce', c: 1 },
+      letras: ['A', 'B', 'C', 'D', 'E'],
+      pontos: [{ x: 4, y: 1 }, { x: 8, y: 1 }, { x: 8, y: 4 }, { x: 6, y: 3 }, { x: 5, y: 4 }]
     }
   ];
 
-  /** Converte o desenho de # e . numa lista de células {x, y}. */
-  function celulasDoDesenho(linhas) {
-    var celulas = [];
-    for (var y = 0; y < linhas.length; y++) {
-      for (var x = 0; x < linhas[y].length; x++) {
-        if (linhas[y][x] === '#') celulas.push({ x: x, y: y });
-      }
-    }
-    return celulas;
-  }
-
-  /** Reflete uma CÉLULA (quadradinho), não um vértice.
-      A célula [x, x+1] vira [2c−x−1, 2c−x] — daí o "−1" que não existe na
-      reflexão de pontos. Errar esse detalhe desloca a figura inteira em um
-      quadradinho, que é o bug clássico deste tipo de atividade. */
-  function refletirCelula(celula, eixo) {
-    if (eixo.tipo === 'vertical')   return { x: 2 * eixo.c - celula.x - 1, y: celula.y };
-    if (eixo.tipo === 'horizontal') return { x: celula.x, y: 2 * eixo.c - celula.y - 1 };
-    throw new Error('Reflexão de célula só está definida para eixo vertical ou horizontal.');
-  }
-
   dados.figuras = { poligonos: poligonos, completar: completar };
-  dados.celulasDoDesenho = celulasDoDesenho;
-  dados.refletirCelula = refletirCelula;
 })();
