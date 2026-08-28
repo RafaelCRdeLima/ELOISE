@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometria no plano — 7º ano</title>
+<meta name="description" content="Painéis interativos de simetria, áreas e circunferência para o 7º ano do Ensino Fundamental. Funciona offline, no computador e no celular.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/componentes.css">
+<link rel="stylesheet" href="css/impressao.css">
+</head>
+<body>
+
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="pele">
+
+  <header class="cabecalho">
+    <div class="cabecalho__marca">
+      <!-- Selo: a mesma ideia do site em 44px — figura, eixo e reflexo. -->
+      <svg class="cabecalho__selo" width="44" height="44" viewBox="0 0 32 32" aria-hidden="true">
+        <g stroke="var(--malha-fina)" stroke-width="1"><path d="M8 0V32M24 0V32M0 8H32M0 24H32"/></g>
+        <path d="M16 0V32" stroke="var(--mexer)" stroke-width="2" stroke-dasharray="4 3"/>
+        <path d="M4 26 4 10 14 18Z" fill="var(--partida)" fill-opacity=".22" stroke="var(--partida)" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M28 26 28 10 18 18Z" fill="var(--imagem)" fill-opacity=".85" stroke="var(--imagem)" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <p class="rotulo">7º ano · Ensino Fundamental</p>
+        <h1>Geometria no plano</h1>
+      </div>
+    </div>
+    <p class="cabecalho__linha">Arraste, gire e meça. Cada aba tem uma figura que responde ao que você faz.</p>
+  </header>
+
+  <div class="quadro">
+
+    <nav class="trilho" aria-label="Abas do site"><!-- montado por js/app.js --></nav>
+
+    <main id="conteudo" class="corpo" tabindex="-1">
+      <!-- A aba ativa é montada aqui. -->
+    </main>
+
+  </div>
+
+  <footer class="rodape">
+    <p>Feito para usar no computador da escola ou no celular, com ou sem internet.
+       Nada do que você faz aqui sai do seu navegador.</p>
+    <p><button type="button" class="botao" id="imprimir-malha">Imprimir malha quadriculada</button></p>
+  </footer>
+
+</div>
+
+<!-- Aviso de troca de aba para quem usa leitor de tela. -->
+<p id="anuncio-aba" class="apenas-leitor" aria-live="polite"></p>
+
+<!-- Núcleo compartilhado. Scripts clássicos de propósito: assim o site também
+     funciona abrindo o index.html direto do disco (file://), onde o navegador
+     bloqueia módulos ES. O código de cada aba é carregado só quando a aba é
+     aberta — veja js/app.js. -->
+<script src="js/nucleo/svg.js"></script>
+<script src="js/nucleo/formato.js"></script>
+<script src="js/nucleo/armazenamento.js"></script>
+<script src="js/nucleo/geometria.js"></script>
+<script src="js/nucleo/malha.js"></script>
+<script src="js/nucleo/arrastar.js"></script>
+<script src="js/nucleo/fita.js"></script>
+<script src="js/dados/figuras.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

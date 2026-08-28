@@ -1,0 +1,59 @@
+/* ==========================================================================
+   impressao.css — três coisas saem em papel:
+   1) MALHA EM BRANCO para a turma trabalhar no caderno (botão no rodapé);
+   2) CARTÃO DE FÓRMULAS em uma folha A4 (aba Glossário);
+   3) a aba aberta, sem os controles, para colar no caderno.
+   ========================================================================== */
+
+@page { size: A4 portrait; margin: 12mm; }
+
+/* As folhas ficam fora da tela e só existem na impressão. */
+.folha { display: none; }
+
+@media print {
+  :root { --papel: #fff; --sombra-solida: none; }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact; /* a hachura e as cores precisam sair no papel */
+  }
+
+  /* Fora do papel: navegação, controles e qualquer coisa clicável. */
+  .trilho, .rodape, .pular, .controles, .botao, .chips, .opcao,
+  .cabecalho__selo, .paraprof { display: none !important; }
+
+  .pele, .quadro, .bancada { display: block; max-width: none; padding: 0; }
+  .painel { border: 1px solid #000; box-shadow: none; margin: 0 0 6mm; page-break-inside: avoid; }
+  .fita { background: #fff; border-top: 1px solid #999; }
+  .guarde, .legenda { page-break-inside: avoid; border-color: #000; }
+
+  h1 { font-size: 18pt; }
+  h2 { font-size: 14pt; }
+
+  a[href]::after { content: ""; } /* não imprimir URLs no meio do texto */
+
+  /* --- Modo "só a folha" ------------------------------------------------- */
+  /* Ativado por JS: body.so-folha esconde o site e imprime apenas a folha
+     pedida (malha em branco ou cartão de fórmulas). */
+  body.so-folha > *:not(.folha) { display: none !important; }
+  body.so-folha .folha--ativa { display: block; }
+
+  .folha--ativa { page-break-after: always; }
+  .folha--ativa:last-child { page-break-after: auto; }
+
+  .folha__topo {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 1px solid #000; padding-bottom: 3mm; margin-bottom: 5mm;
+    font-family: var(--f-rotulo); text-transform: uppercase; letter-spacing: .09em;
+    font-size: 9pt;
+  }
+  .folha__pauta { display: flex; gap: 8mm; }
+  .folha__pauta span { border-bottom: 1px solid #000; min-width: 45mm; }
+  /* Sem width:100%: o tamanho em mm do próprio SVG é que manda, senão o
+     navegador estica a folha e o quadradinho deixa de ter 5 mm exatos. */
+  .folha svg { display: block; margin: 0 auto; }
+  .folha__rodape { margin-top: 4mm; font-size: 8pt; color: #444; }
+}

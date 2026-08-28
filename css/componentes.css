@@ -1,0 +1,169 @@
+/* ==========================================================================
+   componentes.css — painel de desenho, fita de leitura, botões, chips,
+   cartão "Guarde isto" e legenda de cores.
+   Regra de cor que vale no site inteiro: MAGENTA = você pode agir aqui.
+   ========================================================================== */
+
+/* --- Painel de desenho (a "prancheta") ------------------------------------ */
+.painel {
+  background: var(--prancheta);
+  border: 1px solid var(--grafite);
+  box-shadow: var(--sombra-solida);
+}
+/* No celular o painel sangra até a borda da tela: cada pixel conta para a malha. */
+@media (max-width: 599px) {
+  .painel { margin-inline: calc(var(--u) * -2); border-inline: 0; box-shadow: none;
+            border-top: 1px solid var(--grafite); border-bottom: 1px solid var(--grafite); }
+}
+.painel__desenho {
+  padding: var(--u);
+  display: flex;
+  justify-content: center;
+}
+.painel__desenho svg { display: block; touch-action: none; max-width: 100%; height: auto; }
+
+/* --- Fita de leitura: o elemento-assinatura ------------------------------- */
+/* Fica colada na base do painel e conta em palavras o que a figura mostra
+   agora. É também a região aria-live que faz o site funcionar em leitor de
+   tela: uma decisão, dois problemas. */
+.fita {
+  border-top: 1px solid var(--malha);
+  background: var(--papel);
+  padding: calc(var(--u) * 1.25) calc(var(--u) * 1.5);
+  font: 400 13px/1.5 var(--f-num);
+  color: var(--grafite);
+  min-height: calc(var(--u) * 7);
+  display: flex;
+  align-items: center;
+}
+.fita__texto { margin: 0; }
+.fita b { color: var(--mexer); font-weight: 600; }
+
+/* --- Controles ------------------------------------------------------------ */
+.controles { display: grid; gap: calc(var(--u) * 2); align-content: start; }
+.grupo { display: grid; gap: var(--u); }
+.grupo > .rotulo { margin-bottom: 0; }
+
+.botao {
+  min-height: 44px;
+  padding: 0 calc(var(--u) * 2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--u);
+  font: 500 15px/1 var(--f-texto);
+  color: var(--grafite);
+  background: var(--prancheta);
+  border: 1px solid var(--grafite);
+  border-radius: 2px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform .08s, box-shadow .08s;
+  box-shadow: 2px 2px 0 var(--malha);
+}
+.botao:hover { background: var(--papel); }
+.botao:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--malha); }
+.botao--principal {
+  background: var(--mexer);
+  border-color: var(--mexer);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 2px 2px 0 var(--grafite);
+}
+.botao--principal:hover { background: #A81254; border-color: #A81254; }
+
+/* Grupo de opções mutuamente exclusivas (orientação do eixo, por exemplo). */
+.chips { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 0.75); }
+.chip {
+  min-height: 44px;
+  padding: 0 calc(var(--u) * 1.5);
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 500 14px/1 var(--f-texto);
+  background: var(--prancheta);
+  border: 1px solid var(--malha);
+  border-radius: 2px;
+  color: var(--grafite);
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--grafite-2); }
+.chip[aria-pressed="true"] {
+  background: var(--mexer-luz);
+  border-color: var(--mexer);
+  color: #8E0F47;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--mexer);
+}
+
+/* Interruptor simples (mostrar/esconder). */
+.opcao {
+  display: flex; align-items: center; gap: var(--u);
+  min-height: 44px; cursor: pointer; font-size: 15px;
+}
+.opcao input {
+  width: 22px; height: 22px; margin: 0; flex: none;
+  accent-color: var(--mexer); cursor: pointer;
+}
+
+/* --- Cartão "Guarde isto" ------------------------------------------------- */
+.guarde {
+  border: 1px solid var(--grafite);
+  border-left-width: 5px;
+  background: var(--prancheta);
+  padding: calc(var(--u) * 2);
+  box-shadow: var(--sombra-solida);
+}
+.guarde h3 { margin-bottom: var(--u); }
+.guarde ul { margin: 0; padding-left: calc(var(--u) * 2.5); }
+.guarde li { margin-bottom: calc(var(--u) * 0.75); }
+.guarde li:last-child { margin-bottom: 0; }
+
+/* Fórmula em destaque. */
+.formula {
+  font: 500 17px/1.4 var(--f-num);
+  background: var(--papel);
+  border: 1px dashed var(--malha);
+  padding: calc(var(--u) * 1.25) calc(var(--u) * 1.5);
+  margin: calc(var(--u) * 1.5) 0 0;
+  text-align: center;
+}
+
+/* Bloco recolhível com as fórmulas de coordenadas (para o professor). */
+.paraprof { margin-top: calc(var(--u) * 2); font-size: 14px; }
+.paraprof > summary {
+  cursor: pointer; min-height: 44px; display: flex; align-items: center;
+  font: 700 12px/1.1 var(--f-rotulo); letter-spacing: .09em; text-transform: uppercase;
+  color: var(--grafite-2);
+}
+.paraprof pre {
+  font: 400 13px/1.7 var(--f-num);
+  background: var(--papel); border: 1px solid var(--malha);
+  padding: calc(var(--u) * 1.5); overflow-x: auto; margin: 0;
+}
+
+/* --- Legenda de cores (aparece em toda aba com desenho) ------------------- */
+.legenda {
+  display: flex; flex-wrap: wrap; gap: var(--u) calc(var(--u) * 2);
+  padding: calc(var(--u) * 1.5);
+  border: 1px dashed var(--malha);
+  font-size: 13px;
+  margin-top: calc(var(--u) * 2);
+}
+.legenda__item { display: flex; align-items: center; gap: calc(var(--u) * 0.75); }
+.legenda__amostra { width: 22px; height: 14px; flex: none; border: 1px solid currentColor; }
+
+/* --- Placa de aba ainda não construída ----------------------------------- */
+.emobra {
+  border: 1px dashed var(--malha);
+  background: var(--prancheta);
+  padding: calc(var(--u) * 4) calc(var(--u) * 3);
+  text-align: center;
+  color: var(--grafite-2);
+}
+.emobra strong { color: var(--grafite); }
+
+/* --- Placar de acertos do desafio ---------------------------------------- */
+.placar {
+  display: flex; gap: calc(var(--u) * 2); flex-wrap: wrap;
+  font: 400 14px/1 var(--f-num);
+}
+.placar b { font-weight: 600; font-size: 20px; display: block; margin-bottom: 4px; }

@@ -1,0 +1,160 @@
+/* ==========================================================================
+   layout.css — cabeçalho, trilho de abas e a "prancheta" onde a aba abre.
+   Três larguras: até 599px (celular), 600–1023px (tablet), 1024px+ (desktop).
+   ========================================================================== */
+
+.pele {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 calc(var(--u) * 2);
+}
+
+/* --- Cabeçalho ------------------------------------------------------------ */
+.cabecalho {
+  padding: calc(var(--u) * 2.5) 0 calc(var(--u) * 1.5);
+  border-bottom: 1px solid var(--grafite);
+}
+.cabecalho__marca { display: flex; align-items: center; gap: calc(var(--u) * 1.5); }
+.cabecalho__selo { flex: none; }
+.cabecalho h1 { margin: 2px 0 0; }
+.cabecalho__linha {
+  margin: 4px 0 0;
+  color: var(--grafite-2);
+  font-size: 14px;
+}
+
+/* --- Trilho de abas ------------------------------------------------------- */
+/* Celular: fita horizontal rolável, colada no topo. */
+.trilho {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--papel);
+  border-bottom: 1px solid var(--grafite);
+  margin: 0 calc(var(--u) * -2);
+  padding: 0 calc(var(--u) * 2);
+}
+.trilho__lista {
+  display: flex;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.trilho__grupo {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 0 calc(var(--u) * 1.5) 0 calc(var(--u) * 0.5);
+  color: var(--grafite-2);
+  border-right: 1px dashed var(--malha);
+  margin-right: calc(var(--u) * 1.5);
+  align-self: stretch;
+}
+.trilho__grupo:first-child { padding-left: 0; }
+
+.aba-link {
+  flex: none;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  gap: var(--u);
+  min-height: 48px;
+  padding: 0 calc(var(--u) * 1.5);
+  text-decoration: none;
+  color: var(--grafite);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  background: none;
+}
+.aba-link:hover { background: #fff; }
+.aba-link__icone { flex: none; display: block; }
+.aba-link[aria-current="page"] {
+  border-bottom-color: var(--mexer);
+  font-weight: 600;
+}
+.aba-link[aria-current="page"] .aba-link__icone { color: var(--mexer); }
+
+/* --- Corpo ---------------------------------------------------------------- */
+.corpo { padding: calc(var(--u) * 3) 0 calc(var(--u) * 6); }
+.corpo:focus { outline: none; }
+
+.aba__cabecalho { margin-bottom: calc(var(--u) * 3); max-width: 62ch; }
+.aba__cabecalho .rotulo { margin-bottom: calc(var(--u) * 0.75); }
+.aba__objetivo { margin: var(--u) 0 0; color: var(--grafite-2); }
+
+/* A "bancada": desenho + controles. Empilha no celular, lado a lado no desktop. */
+.bancada {
+  display: grid;
+  gap: calc(var(--u) * 2);
+  align-items: start;
+}
+
+/* --- Tablet --------------------------------------------------------------- */
+@media (min-width: 600px) {
+  .pele { padding: 0 calc(var(--u) * 3); }
+  .trilho { margin: 0 calc(var(--u) * -3); padding: 0 calc(var(--u) * 3); }
+}
+
+/* --- Desktop: trilho vira coluna à esquerda ------------------------------- */
+@media (min-width: 1024px) {
+  .pele { padding: 0 calc(var(--u) * 4); }
+
+  .quadro {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: calc(var(--u) * 5);
+    align-items: start;
+  }
+  .trilho {
+    margin: 0;
+    padding: calc(var(--u) * 3) 0 0;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    border-bottom: 0;
+    border-right: 1px solid var(--malha);
+    background: none;
+  }
+  .trilho__lista {
+    display: block;
+    overflow: visible;
+  }
+  .trilho__grupo {
+    display: block;
+    border: 0;
+    margin: calc(var(--u) * 2.5) 0 var(--u);
+    padding: 0 0 var(--u);
+    border-bottom: 1px solid var(--malha);
+  }
+  .trilho__grupo:first-child { margin-top: 0; }
+  .aba-link {
+    border-bottom: 0;
+    border-left: 3px solid transparent;
+    padding: calc(var(--u) * 0.75) var(--u);
+    min-height: 44px;
+    white-space: normal;
+  }
+  .aba-link[aria-current="page"] {
+    border-left-color: var(--mexer);
+    background: #fff;
+  }
+  .corpo { padding-top: calc(var(--u) * 3); }
+
+  /* Desenho à esquerda, controles à direita. */
+  .bancada { grid-template-columns: minmax(0, 1fr) 300px; gap: calc(var(--u) * 3); }
+}
+
+/* --- Rodapé --------------------------------------------------------------- */
+.rodape {
+  border-top: 1px solid var(--malha);
+  padding: calc(var(--u) * 3) 0 calc(var(--u) * 5);
+  font-size: 13px;
+  color: var(--grafite-2);
+}

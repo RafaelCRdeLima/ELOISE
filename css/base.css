@@ -1,0 +1,105 @@
+/* ==========================================================================
+   base.css — fichas de cor, tipografia e utilitários.
+   Toda a identidade do site sai daqui. Se você é professor(a) e quer trocar
+   uma cor, troque só o valor do token: ele vale nas 15 abas de uma vez.
+   ========================================================================== */
+
+:root {
+  /* --- Cores: cada uma tem UMA função, igual no site inteiro --------------- */
+  --papel:        #EFF1F3; /* fundo da página */
+  --prancheta:    #FFFFFF; /* superfície dos painéis de desenho */
+  --grafite:      #16212C; /* texto, contornos, cotas e medidas */
+  --grafite-2:    #4A5764; /* texto secundário */
+  --partida:      #1B45C9; /* FIGURA ORIGINAL (sempre azul, sempre hachurada) */
+  --partida-txt:  #1232A0; /* variante do azul que passa em AA como texto */
+  --partida-luz:  #E7ECFB;
+  --imagem:       #D26200; /* FIGURA TRANSFORMADA (sempre âmbar, sempre chapada) */
+  --imagem-txt:   #8F4400; /* variante do âmbar que passa em AA como texto */
+  --imagem-luz:   #FBEEE2;
+  --mexer:        #C51862; /* TUDO QUE O ALUNO PODE ARRASTAR, CLICAR OU DIGITAR */
+  --mexer-luz:    #FBE7EF;
+  --malha:        #B9C4CE; /* linha de unidade da malha */
+  --malha-fina:   #DCE3E9; /* linha de subdivisão da malha */
+
+  /* Contrastes conferidos (WCAG 2.1): grafite 16,3:1 · azul-texto 10,6:1 ·
+     âmbar-texto 7,0:1 · magenta 5,7:1 · âmbar-traço 3,8:1 (gráficos, mín. 3:1). */
+
+  /* --- Tipografia: 3 papéis, nenhuma fonte baixada da rede ---------------- */
+  --f-texto:  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-num:    "Cascadia Mono", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --f-rotulo: "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", var(--f-texto);
+
+  /* --- Espaço: tudo é múltiplo de 8. O layout obedece a malha mesmo onde
+         ela não aparece desenhada. -------------------------------------- */
+  --u: 8px;
+
+  /* --- Malha de desenho --------------------------------------------------- */
+  --celula-max: 34px; /* desktop */
+  --celula-min: 22px; /* piso: abaixo disso a hachura não lê mais */
+
+  --sombra-solida: 3px 3px 0 var(--malha); /* sombra de impressão, sem blur */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--grafite);
+  font: 400 16px/1.55 var(--f-texto);
+  overflow-x: hidden;
+}
+
+h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.2; }
+h1 { font-size: clamp(24px, 6vw, 34px); letter-spacing: -0.01em; }
+h2 { font-size: clamp(19px, 4.5vw, 23px); }
+h3 { font-size: 16px; }
+p  { margin: 0 0 calc(var(--u) * 1.5); }
+p:last-child { margin-bottom: 0; }
+
+a { color: var(--partida-txt); }
+
+/* Rótulo: caixa alta SÓ aqui, em 12px. Nunca em títulos. */
+.rotulo {
+  font: 700 12px/1.1 var(--f-rotulo);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--grafite-2);
+  margin: 0;
+}
+
+/* Números, medidas, coordenadas e fórmulas: sempre monoespaçados, para o valor
+   não mudar de largura enquanto o aluno arrasta. */
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+
+/* --- Acessibilidade ------------------------------------------------------- */
+:focus-visible {
+  outline: 3px solid var(--mexer);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+:focus:not(:focus-visible) { outline: none; }
+
+.apenas-leitor { /* visível só para leitores de tela */
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.pular { /* link "pular para o conteúdo" */
+  position: absolute; left: var(--u); top: -100px; z-index: 50;
+  background: var(--grafite); color: #fff; padding: var(--u) calc(var(--u) * 2);
+  transition: top .15s;
+}
+.pular:focus { top: var(--u); }
+
+/* Quem pediu menos animação no sistema não recebe animação nenhuma. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
