@@ -279,12 +279,25 @@
     /** Registra a função que desenha o conteúdo da aba sobre a malha. */
     malha.aoDesenhar = function (fn) { aoDesenhar = fn; return malha; };
 
-    /** Refaz a medição e redesenha tudo. */
+    /** Refaz a medição e redesenha tudo.
+        O redesenho recria todas as alças, então o elemento que estava com o
+        foco do teclado deixa de existir. Antes de limpar, guardamos o nome da
+        alça focada (`data-alca`) e devolvemos o foco à alça equivalente depois.
+        Sem isso, a segunda seta seguida não faz nada. */
     malha.redesenhar = function () {
+      var focado = document.activeElement;
+      var nomeFocado = (focado && focado.getAttribute && svg.contains(focado))
+        ? focado.getAttribute('data-alca') : null;
+
       medir();
       desenharFundo();
       CAMADAS.slice(1).forEach(function (nome) { svgUtil.limpar(camadas[nome]); });
       if (aoDesenhar) aoDesenhar(malha);
+
+      if (nomeFocado) {
+        var volta = svg.querySelector('[data-alca="' + nomeFocado + '"]');
+        if (volta && volta.focus) volta.focus({ preventScroll: true });
+      }
     };
 
     /* Redesenha quando a largura muda (girar o celular, redimensionar a

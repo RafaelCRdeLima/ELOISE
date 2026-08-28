@@ -265,7 +265,7 @@
 
         // Alça no meio do eixo, para quem prefere um alvo redondo.
         var meio = { x: (ext[0].x + ext[1].x) / 2, y: (ext[0].y + ext[1].y) / 2 };
-        var alcaEixo = E.arrastar.criarAlca(malha, meio, 'Eixo de simetria. Use as setas para mover.', { miolo: true });
+        var alcaEixo = E.arrastar.criarAlca(malha, meio, 'Eixo de simetria. Use as setas para mover.', { miolo: true, id: 'eixo' });
         malha.camadas.alcas.appendChild(alcaEixo);
         E.arrastar.ativar(alcaEixo, {
           malha: malha,
@@ -327,6 +327,7 @@
       // ---- Alças dos vértices ---------------------------------------------
       pontos.forEach(function (p, i) {
         var alca = E.arrastar.criarAlca(malha, p, 'Vértice ' + poligono.letras[i] + '. Use as setas para mover.', {
+          id: 'vertice-' + i,
           raio: i === estado.selecionado ? 8 : 6,
           preenchimento: i === estado.selecionado ? 'var(--mexer-luz)' : 'var(--prancheta)'
         });
@@ -603,6 +604,7 @@
       // (60 quadradinhos focáveis fariam o Tab virar um pesadelo.)
       var grupoArea = el('g', {
         tabindex: 0, role: 'application',
+        'data-alca': 'area',
         'aria-label': 'Área para completar. Use as setas para andar e a barra de espaço para pintar.',
         style: 'touch-action:none;cursor:crosshair'
       });
@@ -629,8 +631,7 @@
           var novo = { x: cursor.x + d[0], y: cursor.y + d[1] };
           if (novo.x < 0 || novo.y < 0 || novo.x >= figura.colunas || novo.y >= figura.linhas) return;
           cursor = novo;
-          malha.redesenhar();
-          document.querySelector('[role="application"]').focus({ preventScroll: true });
+          malha.redesenhar();   // o foco volta sozinho para [data-alca="area"]
           fita.anunciar('Cursor na coluna ' + cursor.x + ', linha ' + cursor.y +
             (ehLadoLivre(cursor) ? (pintadas[chaves(cursor)] ? ', pintado.' : ', vazio.') : ', lado que já veio pronto.'));
           return;
@@ -660,8 +661,6 @@
       conferido = null;
       salvar();
       malha.redesenhar();
-      var area = palco.querySelector('[role="application"]');
-      if (area && document.activeElement && document.activeElement.tagName !== 'BODY') area.focus({ preventScroll: true });
       fita.anunciar();
     }
 

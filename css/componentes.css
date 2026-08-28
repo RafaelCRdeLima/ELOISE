@@ -21,6 +21,8 @@
   justify-content: center;
 }
 .painel__desenho svg { display: block; touch-action: none; max-width: 100%; height: auto; }
+.painel__desenho svg.arrastando { cursor: grabbing; }
+.painel__desenho svg.arrastando .alca { cursor: grabbing; }
 
 /* --- Fita de leitura: o elemento-assinatura ------------------------------- */
 /* Fica colada na base do painel e conta em palavras o que a figura mostra

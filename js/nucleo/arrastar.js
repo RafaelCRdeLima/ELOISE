@@ -28,6 +28,10 @@
       tabindex: 0,
       role: 'button',
       'aria-label': rotulo,
+      // Identidade estável: o redesenho recria a alça, e é por este nome que
+      // o foco do teclado volta para ela. Sem isso, a segunda seta seguida
+      // não faz nada, porque o foco caiu no <body>.
+      'data-alca': op.id || null,
       style: 'cursor:' + (op.cursor || 'grab') + ';touch-action:none'
     });
     // Alvo de toque (invisível, mas capta o dedo).
@@ -47,6 +51,42 @@
     return g;
   }
 
+  /* ------------------------------------------------------------------------
+     POR QUE OS LISTENERS FICAM NA RAIZ DO SVG, E NÃO NA ALÇA
+
+     Cada aba redesenha a malha inteira a cada movimento — é o que mantém o
+     código simples. Só que isso DESTRÓI a alça que o aluno está segurando:
+     o elemento sai do DOM, o navegador solta a captura do ponteiro e o
+     arrasto morre no primeiro milímetro.
+
+     A saída: quem escuta `pointermove` e `pointerup` é o <svg>, que nunca é
+     recriado. A alça só avisa, no `pointerdown`, quem está sendo arrastado.
+     Um arrasto por malha de cada vez, guardado em `malha._arrasto`.
+     ------------------------------------------------------------------------ */
+  function garantirRaiz(malha) {
+    if (malha._arrastoLigado) return;
+    malha._arrastoLigado = true;
+    var svg = malha.svg;
+
+    svg.addEventListener('pointermove', function (evento) {
+      var a = malha._arrasto;
+      if (!a) return;
+      evento.preventDefault();
+      if (a.aoMover) a.aoMover(malha.doEvento(evento), evento);
+    });
+
+    function soltar(evento) {
+      var a = malha._arrasto;
+      if (!a) return;
+      malha._arrasto = null;
+      svg.classList.remove('arrastando');
+      try { svg.releasePointerCapture(evento.pointerId); } catch (e) {}
+      if (a.aoSoltar) a.aoSoltar(malha.doEvento(evento), evento);
+    }
+    svg.addEventListener('pointerup', soltar);
+    svg.addEventListener('pointercancel', soltar);
+  }
+
   /**
    * Liga o arrasto num elemento SVG.
    *
@@ -62,35 +102,21 @@
   function ativar(elemento, opcoes) {
     var malha = opcoes.malha;
     var passo = opcoes.passo === undefined ? 1 : opcoes.passo;
-    var arrastando = false;
+    garantirRaiz(malha);
 
     elemento.addEventListener('pointerdown', function (evento) {
       // Botão direito e cliques secundários não arrastam.
       if (evento.button !== undefined && evento.button !== 0) return;
       evento.preventDefault();
-      arrastando = true;
-      try { elemento.setPointerCapture(evento.pointerId); } catch (e) {}
-      elemento.classList.add('alca--ativa');
+      malha._arrasto = opcoes;
+      malha.svg.classList.add('arrastando');
+      // A captura vai para o <svg>: assim o dedo pode sair de cima da alça
+      // (e a alça pode ser redesenhada) sem o arrasto se perder.
+      try { malha.svg.setPointerCapture(evento.pointerId); } catch (e) {}
       var ponto = malha.doEvento(evento);
       if (opcoes.aoPegar) opcoes.aoPegar(ponto, evento);
       if (opcoes.aoMover) opcoes.aoMover(ponto, evento);
     });
-
-    elemento.addEventListener('pointermove', function (evento) {
-      if (!arrastando) return;
-      evento.preventDefault();
-      if (opcoes.aoMover) opcoes.aoMover(malha.doEvento(evento), evento);
-    });
-
-    function soltar(evento) {
-      if (!arrastando) return;
-      arrastando = false;
-      elemento.classList.remove('alca--ativa');
-      try { elemento.releasePointerCapture(evento.pointerId); } catch (e) {}
-      if (opcoes.aoSoltar) opcoes.aoSoltar(malha.doEvento(evento), evento);
-    }
-    elemento.addEventListener('pointerup', soltar);
-    elemento.addEventListener('pointercancel', soltar);
 
     // Teclado: as quatro setas andam uma unidade da malha.
     if (opcoes.teclado) {
