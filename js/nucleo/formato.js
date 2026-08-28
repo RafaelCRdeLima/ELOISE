@@ -1,6 +1,6 @@
 /* ==========================================================================
    formato.js — números em português: vírgula decimal, plural certo.
-   Nada de "3.5 units" na tela de um aluno de 12 anos.
+   Nada de "3.5 units" na tela de um aluno de 13 anos.
    ========================================================================== */
 (function () {
   'use strict';

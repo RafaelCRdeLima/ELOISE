@@ -155,7 +155,7 @@
     var id = localizarHash();
     var aba = abaPor(id);
     marcarAtiva(id);
-    document.title = aba.titulo + ' · Geometria no plano — 7º ano';
+    document.title = aba.titulo + ' · Geometria no plano — 8º ano';
 
     // Desmonta a anterior (solta o observador de tamanho, por exemplo).
     if (abaAtiva && abaAtiva.desmontar) { try { abaAtiva.desmontar(); } catch (e) {} }
@@ -236,7 +236,7 @@
     folha.className = 'folha';
     folha.id = 'folha-malha';
     folha.innerHTML =
-      '<div class="folha__topo"><span>Geometria no plano · 7º ano</span>' +
+      '<div class="folha__topo"><span>Geometria no plano · 8º ano</span>' +
       '<span class="folha__pauta"><span>Nome</span><span>Data</span></span></div>' +
       '<svg viewBox="0 0 ' + L + ' ' + A + '" width="' + L + 'mm" height="' + A + 'mm" ' +
       'xmlns="http://www.w3.org/2000/svg">' + linhas + '</svg>' +

@@ -1,6 +1,6 @@
-# Geometria no plano — 7º ano
+# Geometria no plano — 8º ano
 
-Site de painéis interativos para a unidade "Geometria no plano" do 7º ano do
+Site de painéis interativos para a unidade "Geometria no plano" do 8º ano do
 Ensino Fundamental: simetrias, áreas de figuras planas e circunferência.
 
 Funciona **sem internet**, **sem instalar nada** e **sem servidor**: é só abrir
